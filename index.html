@@ -79,10 +79,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
     <h1>Prize unlocked!</h1>
     <p id="fin">Tap below to send your name and number to me 💌</p>
     <button class="btn" id="send">Send my details 💌</button>
-    <a class="btn" id="wa2" target="_blank" rel="noopener" href="#" style="display:none;margin-top:12px;text-decoration:none">Message me on WhatsApp 💬</a>
   </div>
-
-  <div id="reply" style="display:none"><a id="wa" class="off" target="_blank" rel="noopener" href="#">Send message…</a><span>❤️</span></div>
 </div>
 
 <script>
@@ -95,7 +92,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
     cur=n;document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===n));
     bars.forEach((b,i)=>b.style.width=i<=n?'100%':'0%');
     $('hud').style.display=n===2?'block':'none';
-    $('reply').style.display='none';
+    
     cv.style.display=n===2?'block':'none';
   }
   function resize(){
@@ -143,13 +140,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
     document.querySelectorAll('.opts button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
     $('pn').style.visibility='visible';setTimeout(()=>show(4),900);
   });
-  const nm=$('nm'),ph=$('ph'),wa=$('wa');
+  const nm=$('nm'),ph=$('ph');
   function upd(){
-    const n=nm.value.trim(),p=ph.value.trim();
-    if(n&&p.replace(/\D/g,'').length>=9){
-      wa.href="https://wa.me/94769782306?text="+encodeURIComponent("Hi! It's "+n+" 💖 I won the heart game! 🏆 My WhatsApp number: "+p);
-      wa.classList.remove('off');$('wa2').href=wa.href;$('cont').style.opacity=1;$('cont').style.pointerEvents='auto';
-    }else{wa.href="#";wa.classList.add('off');$('cont').style.opacity=.5;$('cont').style.pointerEvents='none';}
+    const ok=nm.value.trim()&&ph.value.replace(/\D/g,"").length>=9;
+    $('cont').style.opacity=ok?1:.5;$('cont').style.pointerEvents=ok?'auto':'none';
   }
   nm.addEventListener('input',upd);ph.addEventListener('input',upd);upd();
   const ENDPOINT="https://api.web3forms.com/submit";
@@ -163,9 +157,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
       if(!j.success)throw new Error(j.message||'failed');
       fin.textContent="Sent! 🎉 I'll message you soon.";btn.style.display='none';
     }catch(e){
-      fin.textContent="Couldn't send that. Tap the WhatsApp button instead 💬";btn.disabled=false;btn.textContent="Try again";
+      fin.textContent="Couldn't send that. Please try again.";btn.disabled=false;btn.textContent="Try again";
     }
-    $('wa2').style.display='inline-block';
   };
   resize();show(0);
 })();
