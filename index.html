@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Heart Rush 💖</title>
+<meta name="claude:search" content="A mobile story-style romantic mini game: full-screen vertical slides with segmented progress bars on top, a heart-catching game, a poll sticker, and a Love Pass form. A bottom message bar opens WhatsApp with a pre-filled message. Looks like a social app stories viewer with a purple, pink and orange gradient.">
+<style>
+:root{--g:linear-gradient(160deg,#833ab4,#fd1d1d 55%,#fcb045);--accent:#e91e63}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;margin:0 auto;height:100%;max-width:460px;background:var(--g);overflow:hidden;touch-action:none;user-select:none}
+#bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:6}
+#bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:#fff}
+#who{position:absolute;top:22px;left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:6;font-weight:700;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+#av{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;border:2px solid #fff;box-shadow:0 0 0 2px #fcb045}
+#who small{font-weight:400;opacity:.85;margin-left:4px}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:90px 24px 100px;text-align:center;z-index:3}
+.slide.on{display:flex}
+.slide h1{font-size:30px;margin:10px 0}
+.slide p{font-size:17px;line-height:1.45;margin:6px 0 18px;max-width:320px}
+.emoji{font-size:72px}
+.btn{border:0;border-radius:999px;padding:13px 28px;font-size:17px;font-weight:700;background:#fff;color:#c2185b;cursor:pointer}
+.sticker{background:#fff;color:#222;border-radius:18px;padding:14px;width:100%;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sticker h2{margin:0 0 10px;font-size:18px}
+.opts{display:flex;gap:8px}
+.opts button{flex:1;border:0;border-radius:12px;padding:14px 6px;font-size:16px;font-weight:700;background:#f1f1f1;color:#222;cursor:pointer}
+.opts button.sel{background:linear-gradient(90deg,#fd1d1d,#fcb045);color:#fff}
+.pass{background:#fff;color:#222;text-align:left;border-radius:18px;padding:14px;width:100%;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pass h2{margin:0 0 6px;font-size:18px;text-align:center}
+.pass label{display:block;font-size:12px;font-weight:600;margin:8px 0 4px;color:#555}
+.pass input{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border:1px solid #ddd;color:#222;background:#fafafa;touch-action:auto;user-select:text}
+#hud{position:absolute;top:64px;left:0;right:0;text-align:center;font-weight:700;z-index:4;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+#msg{display:block;font-weight:500;min-height:22px;margin-top:4px}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#reply{position:absolute;left:12px;right:12px;bottom:16px;z-index:6;display:flex;gap:10px;align-items:center}
+#reply a{flex:1;text-decoration:none;color:#fff;border:1.5px solid rgba(255,255,255,.9);border-radius:999px;padding:13px 18px;font-size:15px;text-align:left;background:rgba(0,0,0,.18)}
+#reply a.off{opacity:.55;pointer-events:none}
+#reply span{font-size:26px}
+.note{font-size:12px;opacity:.9;max-width:320px;margin:12px 0 0}
+</style>
+
+<div id="stage">
+  <div id="bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <div id="who"><div id="av">💖</div><span>heartrush<small>just now</small></span></div>
+
+  <canvas id="c"></canvas>
+  <div id="hud" class="hidden" style="display:none">💗 <span id="score">0</span> / 15<span id="msg"></span></div>
+
+  <div class="slide on" id="s0">
+    <div class="emoji">💌</div>
+    <h1>Heart Rush</h1>
+    <p>Catch the hearts, answer one question, and unlock a surprise.</p>
+    <button class="btn" id="go">Start ▶</button>
+  </div>
+
+  <div class="slide" id="sp">
+    <div class="pass">
+      <h2>🎟️ Your Love Pass</h2>
+      <label for="nm">Your name</label>
+      <input id="nm" type="text" autocomplete="name" placeholder="Your name" maxlength="40">
+      <label for="ph">Your number</label>
+      <input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="+94 7X XXX XXXX" maxlength="20">
+    </div>
+    <button class="btn" id="cont" style="margin-top:16px;opacity:.5;pointer-events:none">Continue ▶</button>
+    <p class="note">At the end, you can tap a button to send these details to me. Nothing is sent before that.</p>
+  </div>
+
+  <div class="slide" id="s1"></div>
+
+  <div class="slide" id="s2">
+    <div class="emoji">🥰</div>
+    <h1>Quick question</h1>
+    <div class="sticker">
+      <h2>Do you love me? 💕</h2>
+      <div class="opts"><button data-o="1">Yes 😍</button><button data-o="2">Obviously 😌</button></div>
+    </div>
+    <p class="note" id="pn" style="visibility:hidden">100% of people agree 😉</p>
+  </div>
+
+  <div class="slide" id="s3">
+    <div class="emoji">🏆</div>
+    <h1>Prize unlocked!</h1>
+    <p id="fin">Tap below to send your name and number to me 💌</p>
+    <button class="btn" id="send">Send my details 💌</button>
+    <a class="btn" id="wa2" target="_blank" rel="noopener" href="#" style="display:none;margin-top:12px;text-decoration:none">Message me on WhatsApp 💬</a>
+  </div>
+
+  <div id="reply" style="display:none"><a id="wa" class="off" target="_blank" rel="noopener" href="#">Send message…</a><span>❤️</span></div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const stage=$('stage'),cv=$('c'),ctx=cv.getContext('2d'),bars=[...document.querySelectorAll('#bars i b')];
+  const GOAL=15,notes={1:"First one! 💕",3:"You're doing great ✨",5:"Smile detected 😊",8:"Halfway there 💖",11:"Almost there… 🥰",14:"One more!!"};
+  let W,H,dpr,basket,hearts=[],score=0,running=false,last=0,spawn=0,msgT,cur=0,keys={};
+  function show(n){
+    cur=n;document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===n));
+    bars.forEach((b,i)=>b.style.width=i<=n?'100%':'0%');
+    $('hud').style.display=n===2?'block':'none';
+    $('reply').style.display='none';
+    cv.style.display=n===2?'block':'none';
+  }
+  function resize(){
+    dpr=devicePixelRatio||1;W=stage.clientWidth;H=stage.clientHeight;
+    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(basket){basket.y=H-120;basket.x=Math.min(Math.max(basket.x,basket.w/2),W-basket.w/2);}
+  }
+  function heart(x,y,s,c){
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=c;ctx.beginPath();
+    ctx.moveTo(0,.35);ctx.bezierCurveTo(-1,-.4,-.55,-1,0,-.45);ctx.bezierCurveTo(.55,-1,1,-.4,0,.35);ctx.fill();ctx.restore();
+  }
+  const cols=["#fff","#ffd1e3","#ffe08a","#ffb3c7","#ff80ab"];
+  function say(t){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',2000);}
+  function tick(t){
+    if(!running)return;
+    const dt=Math.min((t-last)/1000,.05);last=t;
+    if(keys.ArrowLeft)basket.x-=480*dt;if(keys.ArrowRight)basket.x+=480*dt;
+    basket.x=Math.min(Math.max(basket.x,basket.w/2),W-basket.w/2);
+    spawn-=dt;if(spawn<=0){const s=22+Math.random()*14;hearts.push({x:s+Math.random()*(W-2*s),y:-s,s,v:110+Math.random()*70+score*6,c:cols[Math.random()*cols.length|0]});spawn=.7-Math.min(score*.02,.25);}
+    ctx.clearRect(0,0,W,H);
+    for(let i=hearts.length-1;i>=0;i--){
+      const h=hearts[i];h.y+=h.v*dt;
+      if(h.y+h.s*.3>=basket.y&&h.y<basket.y+basket.h&&Math.abs(h.x-basket.x)<basket.w/2+h.s*.4){
+        hearts.splice(i,1);score++;$('score').textContent=score;bars[2].style.width=(score/GOAL*100)+'%';
+        if(notes[score])say(notes[score]);
+        if(score>=GOAL){running=false;ctx.clearRect(0,0,W,H);setTimeout(()=>show(3),250);return;}
+        continue;}
+      if(h.y>H+40){hearts.splice(i,1);continue;}
+      heart(h.x,h.y,h.s,h.c);
+    }
+    const b=basket;ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(b.x-b.w/2,b.y);ctx.lineTo(b.x+b.w/2,b.y);ctx.lineTo(b.x+b.w/2-12,b.y+b.h);ctx.lineTo(b.x-b.w/2+12,b.y+b.h);ctx.fill();
+    requestAnimationFrame(tick);
+  }
+  function play(){
+    score=0;hearts=[];spawn=0;$('score').textContent=0;$('msg').textContent='';
+    resize();basket={x:W/2,y:H-120,w:90,h:34};
+    show(2);bars[2].style.width='0%';running=true;last=performance.now();requestAnimationFrame(tick);
+  }
+  function move(e){if(running&&basket){const r=stage.getBoundingClientRect();basket.x=e.clientX-r.left;}}
+  stage.addEventListener('pointermove',move);stage.addEventListener('pointerdown',move);
+  addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
+  addEventListener('resize',resize);
+  $('go').onclick=()=>show(1);$('cont').onclick=play;
+  document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.opts button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+    $('pn').style.visibility='visible';setTimeout(()=>show(4),900);
+  });
+  const nm=$('nm'),ph=$('ph'),wa=$('wa');
+  function upd(){
+    const n=nm.value.trim(),p=ph.value.trim();
+    if(n&&p.replace(/\D/g,'').length>=9){
+      wa.href="https://wa.me/94769782306?text="+encodeURIComponent("Hi! It's "+n+" 💖 I won the heart game! 🏆 My WhatsApp number: "+p);
+      wa.classList.remove('off');$('wa2').href=wa.href;$('cont').style.opacity=1;$('cont').style.pointerEvents='auto';
+    }else{wa.href="#";wa.classList.add('off');$('cont').style.opacity=.5;$('cont').style.pointerEvents='none';}
+  }
+  nm.addEventListener('input',upd);ph.addEventListener('input',upd);upd();
+  const ENDPOINT="https://api.web3forms.com/submit";
+  const ACCESS_KEY="bdc4fc71-2265-4bf4-b60d-48cbf64207fd";
+  $('send').onclick=async()=>{
+    const btn=$('send'),fin=$('fin');btn.disabled=true;btn.textContent="Sending…";
+    try{
+      const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify({access_key:ACCESS_KEY,subject:"Heart Rush: new submission",name:nm.value.trim(),whatsapp_number:ph.value.trim(),from_name:"Heart Rush"})});
+      const j=await r.json();
+      if(!j.success)throw new Error(j.message||'failed');
+      fin.textContent="Sent! 🎉 I'll message you soon.";btn.style.display='none';
+    }catch(e){
+      fin.textContent="Couldn't send that. Tap the WhatsApp button instead 💬";btn.disabled=false;btn.textContent="Try again";
+    }
+    $('wa2').style.display='inline-block';
+  };
+  resize();show(0);
+})();
+</script>
+</body>
+</html>
